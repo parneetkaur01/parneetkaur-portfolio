@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parneet Kaur — Webdesign</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f2ed;
+    --cream: #ede8df;
+    --gold: #c9a96e;
+    --gold-light: #e8c98a;
+    --rose: #d4857a;
+    --text-dim: #7a7570;
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed; width: 12px; height: 12px;
+    background: var(--gold); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.3s, height 0.3s, background 0.3s;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed; width: 40px; height: 40px;
+    border: 1px solid var(--gold); border-radius: 50%;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    mix-blend-mode: difference;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 1000; opacity: 0.35;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 500;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 2rem 4rem;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.9), transparent);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; letter-spacing: 0.02em;
+    color: var(--gold);
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 3rem; list-style: none; }
+  .nav-links a {
+    text-decoration: none; color: var(--white);
+    font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase;
+    opacity: 0.7; transition: opacity 0.3s, color 0.3s;
+  }
+  .nav-links a:hover { opacity: 1; color: var(--gold); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 0 4rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 70% 50%, rgba(201,169,110,0.08) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 80% at 20% 80%, rgba(212,133,122,0.06) 0%, transparent 60%);
+  }
+  .hero-line {
+    position: absolute; top: 0; right: 30%;
+    width: 1px; height: 100%;
+    background: linear-gradient(to bottom, transparent, rgba(201,169,110,0.3), transparent);
+  }
+  .hero-content { position: relative; z-index: 2; max-width: 700px; }
+  .hero-tag {
+    display: inline-block;
+    font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 2rem;
+    opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .hero-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 8vw, 7.5rem);
+    font-weight: 900; line-height: 0.92;
+    opacity: 0; animation: fadeUp 0.9s 0.5s forwards;
+  }
+  .hero-name em {
+    font-style: italic; color: var(--gold);
+    display: block;
+  }
+  .hero-subtitle {
+    margin-top: 2.5rem;
+    font-size: 1.1rem; line-height: 1.7;
+    color: rgba(245,242,237,0.65); max-width: 480px;
+    opacity: 0; animation: fadeUp 0.9s 0.7s forwards;
+  }
+  .hero-cta {
+    margin-top: 3.5rem; display: flex; gap: 1.5rem; align-items: center;
+    opacity: 0; animation: fadeUp 0.9s 0.9s forwards;
+  }
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 0.8rem;
+    background: var(--gold); color: var(--black);
+    padding: 1rem 2.2rem; font-size: 0.85rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    text-decoration: none; font-weight: 500;
+    transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+  }
+  .btn-primary:hover {
+    background: var(--gold-light);
+    transform: translateY(-3px);
+    box-shadow: 0 20px 40px rgba(201,169,110,0.25);
+  }
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    color: var(--white); font-size: 0.85rem;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    text-decoration: none; opacity: 0.6;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    padding-bottom: 2px;
+    transition: opacity 0.3s, border-color 0.3s;
+  }
+  .btn-ghost:hover { opacity: 1; border-color: var(--gold); color: var(--gold); }
+
+  .hero-scroll {
+    position: absolute; bottom: 3rem; left: 4rem;
+    display: flex; align-items: center; gap: 1rem;
+    opacity: 0; animation: fadeUp 0.9s 1.2s forwards;
+  }
+  .hero-scroll span { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.4; }
+  .scroll-line {
+    width: 60px; height: 1px;
+    background: linear-gradient(to right, var(--gold), transparent);
+    position: relative; overflow: hidden;
+  }
+  .scroll-line::after {
+    content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+    background: var(--gold);
+    animation: scanLine 2s ease-in-out infinite;
+  }
+
+  .hero-stats {
+    position: absolute; right: 4rem; bottom: 4rem;
+    display: flex; flex-direction: column; gap: 2rem;
+    opacity: 0; animation: fadeIn 1s 1.4s forwards;
+  }
+  .stat { text-align: right; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem; font-weight: 700; color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.45; margin-top: 4px; }
+
+  /* SECTION DEFAULTS */
+  section { position: relative; }
+  .section-inner { padding: 8rem 4rem; }
+  .section-tag {
+    display: flex; align-items: center; gap: 1.5rem;
+    margin-bottom: 1.2rem;
+  }
+  .section-tag-line { width: 40px; height: 1px; background: var(--gold); }
+  .section-tag span { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    line-height: 1.05; font-weight: 900;
+  }
+
+  /* ABOUT */
+  .about { background: var(--black); }
+  .about-grid {
+    display: grid; grid-template-columns: 1fr 1.2fr;
+    gap: 8rem; align-items: center;
+    margin-top: 5rem;
+  }
+  .about-visual {
+    position: relative;
+  }
+  .about-card {
+    background: linear-gradient(135deg, rgba(201,169,110,0.12), rgba(201,169,110,0.03));
+    border: 1px solid rgba(201,169,110,0.15);
+    padding: 3rem; position: relative;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px));
+  }
+  .about-card::before {
+    content: '';
+    position: absolute; top: -1px; right: 59px;
+    width: 60px; height: 1px; background: var(--gold);
+    transform: rotate(45deg) translateX(21px) translateY(-21px);
+    transform-origin: right;
+  }
+  .about-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--rose));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 700; color: var(--black);
+    margin-bottom: 1.5rem;
+  }
+  .about-card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; margin-bottom: 0.3rem;
+  }
+  .about-card-role { color: var(--gold); font-size: 0.8rem; letter-spacing: 0.15em; text-transform: uppercase; }
+  .about-card-tags {
+    display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem;
+  }
+  .tag {
+    padding: 0.3rem 0.8rem;
+    border: 1px solid rgba(201,169,110,0.3);
+    font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .about-deco {
+    position: absolute; bottom: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border: 1px solid rgba(201,169,110,0.15);
+    border-radius: 50%;
+    animation: rotateSlow 20s linear infinite;
+  }
+  .about-deco::after {
+    content: ''; position: absolute; top: 10px; left: 10px; right: 10px; bottom: 10px;
+    border: 1px dashed rgba(201,169,110,0.1);
+    border-radius: 50%;
+  }
+  .about-text p {
+    font-size: 1.1rem; line-height: 1.9;
+    color: rgba(245,242,237,0.65);
+    margin-bottom: 1.5rem;
+  }
+  .about-text p strong { color: var(--white); font-weight: 500; }
+  .skills-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1rem; margin-top: 2.5rem;
+  }
+  .skill-item {
+    display: flex; flex-direction: column; gap: 0.4rem;
+  }
+  .skill-name {
+    font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase;
+    display: flex; justify-content: space-between;
+  }
+  .skill-name span:last-child { color: var(--gold); }
+  .skill-bar {
+    height: 2px; background: rgba(245,242,237,0.1); position: relative; overflow: hidden;
+  }
+  .skill-fill {
+    height: 100%; background: linear-gradient(to right, var(--gold), var(--gold-light));
+    transform: translateX(-100%);
+    transition: transform 1.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .skill-fill.animate { transform: translateX(0); }
+
+  /* PROJECTS */
+  .projects { background: #080808; }
+  .projects-header {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    margin-bottom: 5rem;
+  }
+  .projects-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+  .project-card {
+    position: relative; overflow: hidden;
+    aspect-ratio: 3/4;
+    cursor: pointer;
+  }
+  .project-bg {
+    position: absolute; inset: 0;
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .project-card:hover .project-bg { transform: scale(1.08); }
+  .project-bg-1 {
+    background: linear-gradient(135deg, #1a0f3a 0%, #0d1a2e 50%, #1a1a0a 100%);
+  }
+  .project-bg-2 {
+    background: linear-gradient(135deg, #1a0a0a 0%, #2a1a0a 50%, #0a1a1a 100%);
+  }
+  .project-bg-3 {
+    background: linear-gradient(135deg, #0a1a0a 0%, #0a0a2a 50%, #1a0a1a 100%);
+  }
+  .project-bg-4 {
+    background: linear-gradient(135deg, #1a1a0a 0%, #0a1a1a 50%, #1a0a0a 100%);
+  }
+  .project-bg-5 {
+    background: linear-gradient(135deg, #0a0a1a 0%, #1a0a0a 50%, #0a1a0a 100%);
+  }
+  .project-bg-6 {
+    background: linear-gradient(135deg, #1a0a1a 0%, #0a1a0a 50%, #1a1a0a 100%);
+  }
+  /* Project visual mockups */
+  .project-mockup {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem;
+  }
+  .mock-browser {
+    width: 100%; background: rgba(255,255,255,0.06);
+    border-radius: 6px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+    transform: perspective(400px) rotateY(-5deg) rotateX(3deg);
+    transition: transform 0.5s;
+  }
+  .project-card:hover .mock-browser {
+    transform: perspective(400px) rotateY(0deg) rotateX(0deg);
+  }
+  .mock-bar {
+    background: rgba(255,255,255,0.05);
+    padding: 0.5rem 0.8rem;
+    display: flex; gap: 5px; align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .mock-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .mock-screen { padding: 1rem; min-height: 120px; }
+  .mock-line { height: 6px; border-radius: 3px; margin-bottom: 8px; }
+  .mock-line-gold { background: rgba(201,169,110,0.4); }
+  .mock-line-dim { background: rgba(255,255,255,0.1); }
+  .mock-line-short { width: 60%; }
+  .mock-rect {
+    height: 50px; border-radius: 4px;
+    background: rgba(201,169,110,0.15);
+    margin-bottom: 8px;
+  }
+  .mock-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+  .mock-card { height: 35px; border-radius: 3px; background: rgba(255,255,255,0.07); }
+
+  .project-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.4) 50%, transparent 100%);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 2rem;
+    transform: translateY(60px); opacity: 0.85;
+    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.4s;
+  }
+  .project-card:hover .project-overlay { transform: translateY(0); opacity: 1; }
+  .project-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.7rem; color: var(--gold); letter-spacing: 0.2em;
+    margin-bottom: 0.5rem;
+  }
+  .project-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; font-weight: 700; line-height: 1.2;
+    margin-bottom: 0.5rem;
+  }
+  .project-type {
+    font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: rgba(245,242,237,0.5); margin-bottom: 1rem;
+  }
+  .project-tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .project-tag {
+    padding: 0.2rem 0.6rem;
+    border: 1px solid rgba(201,169,110,0.4);
+    font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .project-arrow {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: scale(0.8);
+    transition: opacity 0.3s, transform 0.3s, border-color 0.3s;
+    color: var(--gold); font-size: 1rem;
+  }
+  .project-card:hover .project-arrow { opacity: 1; transform: scale(1); border-color: var(--gold); }
+  .project-card.featured {
+    grid-column: span 2;
+    aspect-ratio: 16/9;
+  }
+
+  /* TESTIMONIALS */
+  .testimonials { background: var(--black); }
+  .testi-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem; margin-top: 4rem;
+  }
+  .testi-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    padding: 2.5rem;
+    transition: border-color 0.3s, background 0.3s;
+    position: relative;
+  }
+  .testi-card:hover {
+    border-color: rgba(201,169,110,0.25);
+    background: rgba(201,169,110,0.04);
+  }
+  .testi-quote {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem; color: var(--gold);
+    line-height: 1; margin-bottom: 1rem; opacity: 0.4;
+  }
+  .testi-text {
+    font-size: 0.95rem; line-height: 1.8;
+    color: rgba(245,242,237,0.65);
+    margin-bottom: 1.5rem;
+  }
+  .testi-author { display: flex; align-items: center; gap: 1rem; }
+  .testi-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700; font-size: 1rem; color: var(--black);
+  }
+  .testi-info { flex: 1; }
+  .testi-name { font-weight: 500; font-size: 0.9rem; }
+  .testi-role { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.4; margin-top: 2px; }
+  .testi-stars { color: var(--gold); font-size: 0.75rem; margin-bottom: 0.3rem; }
+
+  /* SERVICES */
+  .services { background: #080808; }
+  .services-list {
+    margin-top: 4rem;
+    border-top: 1px solid rgba(255,255,255,0.07);
+  }
+  .service-item {
+    display: grid; grid-template-columns: 60px 1fr auto;
+    align-items: center; gap: 3rem;
+    padding: 2.5rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    transition: border-color 0.3s;
+    cursor: default;
+  }
+  .service-item:hover { border-bottom-color: rgba(201,169,110,0.3); }
+  .service-item:hover .service-num { color: var(--gold); }
+  .service-item:hover .service-icon { transform: scale(1.2) rotate(5deg); }
+  .service-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.8rem; letter-spacing: 0.15em;
+    color: rgba(245,242,237,0.3); transition: color 0.3s;
+  }
+  .service-body { display: flex; flex-direction: column; gap: 0.5rem; }
+  .service-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem; font-weight: 700;
+  }
+  .service-desc { font-size: 0.9rem; color: rgba(245,242,237,0.5); max-width: 500px; }
+  .service-icon {
+    font-size: 2rem; opacity: 0.4;
+    transition: transform 0.4s, opacity 0.3s;
+  }
+  .service-item:hover .service-icon { opacity: 1; }
+  .service-price {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; color: var(--gold);
+    white-space: nowrap;
+  }
+
+  /* PROCESS */
+  .process { background: var(--black); }
+  .process-steps {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 0; margin-top: 5rem;
+    position: relative;
+  }
+  .process-steps::before {
+    content: '';
+    position: absolute; top: 40px; left: 60px; right: 60px; height: 1px;
+    background: linear-gradient(to right, transparent, rgba(201,169,110,0.3), rgba(201,169,110,0.3), transparent);
+  }
+  .process-step { padding: 0 2rem; text-align: center; }
+  .step-num {
+    width: 80px; height: 80px;
+    border: 1px solid rgba(201,169,110,0.3);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 2rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem; color: var(--gold);
+    position: relative; z-index: 1;
+    background: var(--black);
+    transition: background 0.3s, border-color 0.3s;
+  }
+  .process-step:hover .step-num {
+    background: rgba(201,169,110,0.1); border-color: var(--gold);
+  }
+  .step-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: 0.8rem; }
+  .step-desc { font-size: 0.85rem; line-height: 1.7; color: rgba(245,242,237,0.5); }
+
+  /* CONTACT */
+  .contact {
+    background: linear-gradient(135deg, #080808 0%, #0f0a0a 50%, #080808 100%);
+    position: relative; overflow: hidden;
+  }
+  .contact-glow {
+    position: absolute; top: 50%; left: 50%;
+    width: 600px; height: 600px;
+    background: radial-gradient(ellipse, rgba(201,169,110,0.06) 0%, transparent 70%);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .contact-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 8rem; align-items: center;
+  }
+  .contact-left .section-title { margin-bottom: 1.5rem; }
+  .contact-left p {
+    font-size: 1rem; line-height: 1.8;
+    color: rgba(245,242,237,0.55); margin-bottom: 2.5rem;
+  }
+  .contact-detail {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .contact-detail-icon { font-size: 1.2rem; opacity: 0.6; }
+  .contact-detail-label { font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.4; }
+  .contact-detail-value { font-size: 0.95rem; margin-top: 2px; }
+  .contact-form { display: flex; flex-direction: column; gap: 1.5rem; }
+  .form-group { position: relative; }
+  .form-label {
+    display: block; margin-bottom: 0.5rem;
+    font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; opacity: 0.5;
+  }
+  .form-input, .form-textarea {
+    width: 100%; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--white); padding: 1rem 1.2rem;
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    transition: border-color 0.3s, background 0.3s;
+    outline: none; resize: none;
+  }
+  .form-input:focus, .form-textarea:focus {
+    border-color: var(--gold);
+    background: rgba(201,169,110,0.04);
+  }
+  .form-textarea { height: 130px; }
+  .form-input::placeholder, .form-textarea::placeholder { opacity: 0.3; }
+
+  /* FOOTER */
+  footer {
+    background: var(--black);
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding: 3rem 4rem;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem; color: var(--gold);
+  }
+  .footer-copy { font-size: 0.78rem; opacity: 0.35; letter-spacing: 0.05em; }
+  .footer-links { display: flex; gap: 2rem; }
+  .footer-links a {
+    font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--white); opacity: 0.35; text-decoration: none;
+    transition: opacity 0.3s, color 0.3s;
+  }
+  .footer-links a:hover { opacity: 1; color: var(--gold); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes rotateSlow {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  @keyframes scanLine {
+    0%   { left: -100%; }
+    100% { left: 100%; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-10px); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.4; }
+    50%       { opacity: 0.8; }
+  }
+
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s, transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* Floating deco dots */
+  .deco-dot {
+    position: absolute; border-radius: 50%;
+    animation: pulse 3s ease-in-out infinite;
+  }
+
+  /* Mobile */
+  @media (max-width: 900px) {
+    nav { padding: 1.5rem 2rem; }
+    .nav-links { display: none; }
+    .hero { padding: 0 2rem; }
+    .hero-stats { display: none; }
+    .section-inner { padding: 5rem 2rem; }
+    .about-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .projects-grid { grid-template-columns: 1fr 1fr; }
+    .project-card.featured { grid-column: span 2; }
+    .testi-grid { grid-template-columns: 1fr; }
+    .services .service-item { grid-template-columns: 40px 1fr; }
+    .service-price { display: none; }
+    .process-steps { grid-template-columns: 1fr 1fr; gap: 3rem; }
+    .process-steps::before { display: none; }
+    .contact-grid { grid-template-columns: 1fr; gap: 4rem; }
+    footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Custom Cursor -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">PK</a>
+  <ul class="nav-links">
+    <li><a href="#about">Über mich</a></li>
+    <li><a href="#projects">Projekte</a></li>
+    <li><a href="#services">Leistungen</a></li>
+    <li><a href="#contact">Kontakt</a></li>
+  </ul>
+  <a href="#contact" class="btn-primary" style="padding:0.7rem 1.5rem;font-size:0.75rem;">Projekt anfragen</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-line"></div>
+  <!-- deco dots -->
+  <div class="deco-dot" style="width:4px;height:4px;background:var(--gold);top:25%;left:55%;animation-delay:0s;"></div>
+  <div class="deco-dot" style="width:3px;height:3px;background:var(--rose);top:60%;left:65%;animation-delay:1s;"></div>
+  <div class="deco-dot" style="width:5px;height:5px;background:var(--gold);top:40%;left:80%;animation-delay:2s;"></div>
+  <div class="hero-content">
+    <div class="hero-tag">✦ Verfügbar für neue Projekte</div>
+    <h1 class="hero-name">
+      Parneet<br>
+      <em>Kaur.</em>
+    </h1>
+    <p class="hero-subtitle">
+      Ich designe digitale Erlebnisse, die <strong>Kunden anziehen</strong> und Marken unvergesslich machen. 
+      Modern, durchdacht & konversionsstark — von Konzept bis Launch.
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn-primary">Referenzen ansehen →</a>
+      <a href="#contact" class="btn-ghost">Zusammenarbeiten ↗</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">18+</div>
+      <div class="stat-label">Abgeschlossene Projekte</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Kundenzufriedenheit</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">3+</div>
+      <div class="stat-label">Jahre Erfahrung</div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="section-inner">
+    <div class="section-tag reveal">
+      <div class="section-tag-line"></div>
+      <span>Über mich</span>
+    </div>
+    <div class="about-grid">
+      <div class="about-visual reveal">
+        <div class="about-card">
+          <div class="about-avatar">P</div>
+          <div class="about-card-name">Parneet Kaur</div>
+          <div class="about-card-role">Webdesign & UI/UX</div>
+          <div class="about-card-tags">
+            <span class="tag">Figma</span>
+            <span class="tag">HTML/CSS</span>
+            <span class="tag">JavaScript</span>
+            <span class="tag">WordPress</span>
+            <span class="tag">Shopify</span>
+            <span class="tag">SEO</span>
+            <span class="tag">Branding</span>
+            <span class="tag">Responsive</span>
+          </div>
+        </div>
+        <div class="about-deco"></div>
+      </div>
+      <div class="about-text reveal">
+        <h2 class="section-title" style="margin-bottom:2rem;">
+          Kreativität trifft<br><em style="font-style:italic;color:var(--gold);">Strategie.</em>
+        </h2>
+        <p>
+          Mit <strong>18 Jahren</strong> und einer echten Leidenschaft für visuelles Storytelling erschaffe ich digitale Präsenzen, die nicht nur schön aussehen — sie <strong>konvertieren und verkaufen</strong>.
+        </p>
+        <p>
+          Seit meinen ersten Website-Projekten mit 15 Jahren habe ich mir ein solides Fundament in Design, Entwicklung und Nutzerpsychologie erarbeitet. Jedes Projekt ist für mich eine Chance, etwas <strong>Außergewöhnliches</strong> zu erschaffen.
+        </p>
+        <div class="skills-grid">
+          <div class="skill-item">
+            <div class="skill-name"><span>UI Design</span><span>95%</span></div>
+            <div class="skill-bar"><div class="skill-fill" data-width="95"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name"><span>HTML/CSS</span><span>90%</span></div>
+            <div class="skill-bar"><div class="skill-fill" data-width="90"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name"><span>Figma</span><span>92%</span></div>
+            <div class="skill-bar"><div class="skill-fill" data-width="92"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name"><span>Branding</span><span>88%</span></div>
+            <div class="skill-bar"><div class="skill-fill" data-width="88"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name"><span>WordPress</span><span>85%</span></div>
+            <div class="skill-bar"><div class="skill-fill" data-width="85"></div></div>
+          </div>
+          <div class="skill-item">
+            <div class="skill-name"><span>Shopify</span><span>80%</span></div>
+            <div class="skill-bar"><div class="skill-fill" data-width="80"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="projects" id="projects">
+  <div class="section-inner">
+    <div class="projects-header reveal">
+      <div>
+        <div class="section-tag">
+          <div class="section-tag-line"></div>
+          <span>Referenzen</span>
+        </div>
+        <h2 class="section-title">Ausgewählte<br><em style="color:var(--gold);font-style:italic;">Arbeiten.</em></h2>
+      </div>
+      <p style="max-width:280px;font-size:0.9rem;line-height:1.7;color:rgba(245,242,237,0.45);text-align:right;">
+        Jedes Projekt ist mit Liebe zum Detail und dem Ziel maximaler Wirkung gestaltet.
+      </p>
+    </div>
+
+    <div class="projects-grid reveal">
+
+      <!-- Featured Project -->
+      <div class="project-card featured">
+        <div class="project-bg project-bg-1">
+          <!-- Decorative lines -->
+          <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.15" viewBox="0 0 800 450" preserveAspectRatio="none">
+            <line x1="0" y1="0" x2="800" y2="450" stroke="#c9a96e" stroke-width="0.5"/>
+            <line x1="800" y1="0" x2="0" y2="450" stroke="#c9a96e" stroke-width="0.5"/>
+            <circle cx="400" cy="225" r="150" stroke="#c9a96e" stroke-width="0.5" fill="none"/>
+          </svg>
+        </div>
+        <div class="project-mockup">
+          <div class="mock-browser" style="max-width:60%;">
+            <div class="mock-bar">
+              <div class="mock-dot" style="background:#ff5f57;"></div>
+              <div class="mock-dot" style="background:#febc2e;"></div>
+              <div class="mock-dot" style="background:#28c840;"></div>
+            </div>
+            <div class="mock-screen">
+              <div class="mock-line mock-line-gold" style="width:40%;height:10px;margin-bottom:12px;"></div>
+              <div class="mock-rect"></div>
+              <div class="mock-line mock-line-dim mock-line-short"></div>
+              <div class="mock-line mock-line-dim" style="width:80%;"></div>
+              <div class="mock-grid">
+                <div class="mock-card"></div>
+                <div class="mock-card"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="project-arrow">↗</div>
+        <div class="project-overlay">
+          <div class="project-num">01 / Featured</div>
+          <div class="project-title">LuxurySkin Beauty Shop</div>
+          <div class="project-type">E-Commerce · Shopify · Branding</div>
+          <div class="project-tags">
+            <span class="project-tag">Shopify</span>
+            <span class="project-tag">UI/UX</span>
+            <span class="project-tag">Conversion +340%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 2 -->
+      <div class="project-card">
+        <div class="project-bg project-bg-2">
+          <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.1" viewBox="0 0 400 533">
+            <circle cx="200" cy="266" r="180" stroke="#c9a96e" stroke-width="0.5" fill="none"/>
+            <circle cx="200" cy="266" r="100" stroke="#d4857a" stroke-width="0.5" fill="none"/>
+          </svg>
+        </div>
+        <div class="project-mockup" style="padding:3rem;">
+          <div style="width:100%;background:rgba(255,255,255,0.05);border-radius:8px;padding:1.5rem;border:1px solid rgba(255,255,255,0.07);">
+            <div style="width:50px;height:50px;border-radius:50%;background:rgba(212,133,122,0.3);margin-bottom:1rem;"></div>
+            <div style="height:8px;background:rgba(201,169,110,0.3);border-radius:4px;margin-bottom:8px;"></div>
+            <div style="height:6px;background:rgba(255,255,255,0.1);border-radius:3px;width:70%;margin-bottom:6px;"></div>
+            <div style="height:6px;background:rgba(255,255,255,0.1);border-radius:3px;width:85%;"></div>
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <div style="height:24px;flex:1;background:rgba(201,169,110,0.2);border-radius:3px;"></div>
+              <div style="height:24px;width:24px;background:rgba(212,133,122,0.2);border-radius:3px;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="project-arrow">↗</div>
+        <div class="project-overlay">
+          <div class="project-num">02</div>
+          <div class="project-title">Yoga Studio Lena</div>
+          <div class="project-type">Website · WordPress · SEO</div>
+          <div class="project-tags">
+            <span class="project-tag">WordPress</span>
+            <span class="project-tag">SEO</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 3 -->
+      <div class="project-card">
+        <div class="project-bg project-bg-3">
+          <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 20px,rgba(201,169,110,0.03) 20px,rgba(201,169,110,0.03) 21px);"></div>
+        </div>
+        <div class="project-mockup" style="padding:3rem;">
+          <div style="width:100%;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <div style="height:70px;background:rgba(201,169,110,0.12);border-radius:4px;border:1px solid rgba(201,169,110,0.15);"></div>
+              <div style="height:70px;background:rgba(255,255,255,0.05);border-radius:4px;"></div>
+              <div style="height:70px;background:rgba(255,255,255,0.05);border-radius:4px;"></div>
+              <div style="height:70px;background:rgba(212,133,122,0.12);border-radius:4px;border:1px solid rgba(212,133,122,0.15);"></div>
+            </div>
+            <div style="height:30px;background:rgba(201,169,110,0.15);border-radius:4px;margin-top:10px;"></div>
+          </div>
+        </div>
+        <div class="project-arrow">↗</div>
+        <div class="project-overlay">
+          <div class="project-num">03</div>
+          <div class="project-title">TechStart Dashboard</div>
+          <div class="project-type">Web App · UI/UX Design</div>
+          <div class="project-tags">
+            <span class="project-tag">Figma</span>
+            <span class="project-tag">Prototype</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 4 -->
+      <div class="project-card">
+        <div class="project-bg project-bg-4">
+          <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.1" viewBox="0 0 400 533">
+            <rect x="50" y="50" width="300" height="433" stroke="#c9a96e" stroke-width="0.5" fill="none"/>
+            <rect x="80" y="80" width="240" height="373" stroke="#c9a96e" stroke-width="0.3" fill="none"/>
+          </svg>
+        </div>
+        <div class="project-mockup" style="padding:3rem;">
+          <div style="width:100%;background:rgba(255,255,255,0.04);border-radius:6px;padding:1.2rem;border:1px solid rgba(255,255,255,0.06);">
+            <div style="height:4px;background:var(--gold);border-radius:2px;width:40%;margin-bottom:10px;opacity:0.6;"></div>
+            <div style="height:50px;background:rgba(201,169,110,0.1);border-radius:4px;margin-bottom:8px;"></div>
+            <div style="display:flex;gap:6px;">
+              <div style="height:6px;flex:2;background:rgba(255,255,255,0.07);border-radius:3px;"></div>
+              <div style="height:6px;flex:1;background:rgba(201,169,110,0.2);border-radius:3px;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="project-arrow">↗</div>
+        <div class="project-overlay">
+          <div class="project-num">04</div>
+          <div class="project-title">Restaurant Palazzo</div>
+          <div class="project-type">Website · Reservierung · Branding</div>
+          <div class="project-tags">
+            <span class="project-tag">HTML/CSS</span>
+            <span class="project-tag">JS</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 5 -->
+      <div class="project-card">
+        <div class="project-bg project-bg-5">
+          <div style="position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(201,169,110,0.08) 0%,transparent 70%);"></div>
+        </div>
+        <div class="project-mockup" style="padding:3rem;">
+          <div style="width:100%;">
+            <div style="width:60px;height:60px;border-radius:12px;background:linear-gradient(135deg,rgba(201,169,110,0.3),rgba(212,133,122,0.3));margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;">🛍</div>
+            <div style="height:8px;background:rgba(201,169,110,0.3);border-radius:4px;width:80%;margin-bottom:6px;"></div>
+            <div style="height:6px;background:rgba(255,255,255,0.1);border-radius:3px;width:60%;margin-bottom:12px;"></div>
+            <div style="height:32px;background:rgba(201,169,110,0.2);border-radius:4px;width:50%;"></div>
+          </div>
+        </div>
+        <div class="project-arrow">↗</div>
+        <div class="project-overlay">
+          <div class="project-num">05</div>
+          <div class="project-title">FashionBrand Relaunch</div>
+          <div class="project-type">E-Commerce · Rebranding</div>
+          <div class="project-tags">
+            <span class="project-tag">Shopify</span>
+            <span class="project-tag">Branding</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 6 -->
+      <div class="project-card">
+        <div class="project-bg project-bg-6">
+          <div style="position:absolute;inset:0;background:repeating-radial-gradient(circle at 50% 50%,transparent 0px,transparent 30px,rgba(201,169,110,0.03) 30px,rgba(201,169,110,0.03) 31px);"></div>
+        </div>
+        <div class="project-mockup" style="padding:3rem;">
+          <div style="width:100%;text-align:center;">
+            <div style="display:inline-flex;align-items:center;justify-content:center;width:70px;height:70px;border-radius:50%;border:2px solid rgba(201,169,110,0.4);margin-bottom:12px;font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--gold);">PK</div>
+            <div style="height:6px;background:rgba(201,169,110,0.3);border-radius:3px;width:60%;margin:0 auto 6px;"></div>
+            <div style="height:4px;background:rgba(255,255,255,0.08);border-radius:2px;width:40%;margin:0 auto;"></div>
+          </div>
+        </div>
+        <div class="project-arrow">↗</div>
+        <div class="project-overlay">
+          <div class="project-num">06</div>
+          <div class="project-title">Portfolio / Freelancer</div>
+          <div class="project-type">Personal Branding · Web</div>
+          <div class="project-tags">
+            <span class="project-tag">Design</span>
+            <span class="project-tag">Entwicklung</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials" id="testimonials">
+  <div class="section-inner">
+    <div class="section-tag reveal">
+      <div class="section-tag-line"></div>
+      <span>Kundenstimmen</span>
+    </div>
+    <h2 class="section-title reveal" style="margin-bottom:0;">Was Kunden<br><em style="font-style:italic;color:var(--gold);">sagen.</em></h2>
+
+    <div class="testi-grid">
+
+      <div class="testi-card reveal">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">
+          Parneet hat unseren Shopify-Shop komplett neu designed. Innerhalb von 3 Monaten stieg unsere Conversion-Rate um satte 340%. Absolut professionell und kreativ — wir können sie nur empfehlen!
+        </p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,var(--gold),var(--rose));">S</div>
+          <div class="testi-info">
+            <div class="testi-name">Sara Mehnert</div>
+            <div class="testi-role">Gründerin · LuxurySkin Cosmetics</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card reveal" style="transition-delay:0.1s;">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">
+          Ich hatte eine vage Idee, Parneet hat daraus eine wunderschöne, SEO-optimierte Website gemacht. Mein Studio ist jetzt auf Google Seite 1 und ich bekomme ständig neue Anfragen!
+        </p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#7a9ec9,#c97aad);">L</div>
+          <div class="testi-info">
+            <div class="testi-name">Lena Bauer</div>
+            <div class="testi-role">Inhaberin · Yoga Studio Lena</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card reveal" style="transition-delay:0.2s;">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">
+          Das UI-Design für unser Dashboard ist auf einem Level, das wir von einer 18-Jährigen nicht erwartet haben. Extrem talentiert, pünktlich und wirklich leidenschaftlich bei der Arbeit.
+        </p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#4a9c7a,#9c7a4a);">M</div>
+          <div class="testi-info">
+            <div class="testi-name">Markus Hoffmann</div>
+            <div class="testi-role">CEO · TechStart GmbH</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card reveal" style="transition-delay:0.3s;">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">
+          Unsere Restaurant-Website wurde von Parneet von Grund auf neu gestaltet. Die Online-Reservierungen haben sich seitdem verdoppelt. Unglaubliche Arbeit für einen so faire Preis!
+        </p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#c97a7a,#7a7ac9);">G</div>
+          <div class="testi-info">
+            <div class="testi-name">Giuseppe Palazzo</div>
+            <div class="testi-role">Inhaber · Restaurant Palazzo</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card reveal" style="transition-delay:0.4s;">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">
+          Der Relaunch unseres Online-Shops war ein voller Erfolg. Parneet hat nicht nur designed, sondern auch mitgedacht — sie hat Verbesserungen vorgeschlagen, die wir selbst nicht gesehen hätten.
+        </p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,var(--rose),var(--gold));">A</div>
+          <div class="testi-info">
+            <div class="testi-name">Anna Steinberg</div>
+            <div class="testi-role">Marketing · FashionBrand</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testi-card reveal" style="transition-delay:0.5s;">
+        <div class="testi-quote">"</div>
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-text">
+          Schnell, zuverlässig, talentiert — Parneet ist alles, was man sich von einer Webdesignerin wünscht. Die Zusammenarbeit war unkompliziert und das Ergebnis hat unsere Erwartungen übertroffen.
+        </p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#9ac97a,#7ac9c9);">T</div>
+          <div class="testi-info">
+            <div class="testi-name">Thomas Klein</div>
+            <div class="testi-role">Freelancer · Personal Brand</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="section-inner">
+    <div class="section-tag reveal">
+      <div class="section-tag-line"></div>
+      <span>Leistungen</span>
+    </div>
+    <h2 class="section-title reveal" style="margin-bottom:0;">Was ich für<br><em style="font-style:italic;color:var(--gold);">dich tue.</em></h2>
+
+    <div class="services-list">
+      <div class="service-item reveal">
+        <div class="service-num">01</div>
+        <div class="service-body">
+          <div class="service-name">Website Design</div>
+          <div class="service-desc">Maßgeschneiderte, responsive Websites die konvertieren und deine Marke perfekt repräsentieren.</div>
+        </div>
+        <div class="service-icon">🌐</div>
+        <div class="service-price">ab 499 €</div>
+      </div>
+      <div class="service-item reveal">
+        <div class="service-num">02</div>
+        <div class="service-body">
+          <div class="service-name">E-Commerce Shop</div>
+          <div class="service-desc">Shopify & WooCommerce Shops mit optimierter UX für maximalen Umsatz und einfacher Verwaltung.</div>
+        </div>
+        <div class="service-icon">🛒</div>
+        <div class="service-price">ab 799 €</div>
+      </div>
+      <div class="service-item reveal">
+        <div class="service-num">03</div>
+        <div class="service-body">
+          <div class="service-name">UI/UX Design</div>
+          <div class="service-desc">Nutzerzentrierte Interface-Designs in Figma mit Prototypen, Wireframes und vollständigen Design-Systemen.</div>
+        </div>
+        <div class="service-icon">✏️</div>
+        <div class="service-price">ab 349 €</div>
+      </div>
+      <div class="service-item reveal">
+        <div class="service-num">04</div>
+        <div class="service-body">
+          <div class="service-name">Branding & Logo</div>
+          <div class="service-desc">Komplette visuelle Identitäten — Logo, Farbwelt, Typografie, Brand Guidelines für einen professionellen Auftritt.</div>
+        </div>
+        <div class="service-icon">💎</div>
+        <div class="service-price">ab 299 €</div>
+      </div>
+      <div class="service-item reveal">
+        <div class="service-num">05</div>
+        <div class="service-body">
+          <div class="service-name">Website Optimierung</div>
+          <div class="service-desc">Speed-Optimierung, SEO, Conversion-Rate-Optimierung für bestehende Websites und Shops.</div>
+        </div>
+        <div class="service-icon">⚡</div>
+        <div class="service-price">ab 199 €</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process">
+  <div class="section-inner">
+    <div class="section-tag reveal">
+      <div class="section-tag-line"></div>
+      <span>Mein Prozess</span>
+    </div>
+    <h2 class="section-title reveal" style="margin-bottom:0;">So arbeite<br><em style="font-style:italic;color:var(--gold);">ich.</em></h2>
+    <div class="process-steps">
+      <div class="process-step reveal">
+        <div class="step-num">01</div>
+        <div class="step-title">Kennenlernen</div>
+        <p class="step-desc">Kostenloses Erstgespräch, in dem ich deine Ziele, Zielgruppe und Vision verstehe.</p>
+      </div>
+      <div class="process-step reveal" style="transition-delay:0.15s;">
+        <div class="step-num">02</div>
+        <div class="step-title">Konzept</div>
+        <p class="step-desc">Moodboards, Wireframes und das Design-Konzept — du siehst, wohin die Reise geht.</p>
+      </div>
+      <div class="process-step reveal" style="transition-delay:0.3s;">
+        <div class="step-num">03</div>
+        <div class="step-title">Umsetzung</div>
+        <p class="step-desc">Pixelgenaue Entwicklung mit regelmäßigen Updates und deinem Feedback in Echtzeit.</p>
+      </div>
+      <div class="process-step reveal" style="transition-delay:0.45s;">
+        <div class="step-num">04</div>
+        <div class="step-title">Launch & Support</div>
+        <p class="step-desc">Reibungsloser Go-Live inklusive 30 Tage kostenlosem Support nach Übergabe.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-glow"></div>
+  <div class="section-inner">
+    <div class="contact-grid">
+      <div class="contact-left reveal">
+        <div class="section-tag">
+          <div class="section-tag-line"></div>
+          <span>Kontakt</span>
+        </div>
+        <h2 class="section-title">Lass uns etwas<br><em style="font-style:italic;color:var(--gold);">erschaffen.</em></h2>
+        <p>
+          Du hast ein Projekt in Kopf? Perfekt — ich auch. Schreib mir und lass uns gemeinsam etwas machen, das Kunden begeistert und dein Business voranbringt.
+        </p>
+        <div class="contact-detail">
+          <div class="contact-detail-icon">✉</div>
+          <div>
+            <div class="contact-detail-label">E-Mail</div>
+            <div class="contact-detail-value">hallo@parneetkaur.de</div>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="contact-detail-icon">📱</div>
+          <div>
+            <div class="contact-detail-label">WhatsApp / Telefon</div>
+            <div class="contact-detail-value">Auf Anfrage</div>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="contact-detail-icon">🕐</div>
+          <div>
+            <div class="contact-detail-label">Antwortzeit</div>
+            <div class="contact-detail-value">Innerhalb von 24h</div>
+          </div>
+        </div>
+        <div class="contact-detail">
+          <div class="contact-detail-icon">📍</div>
+          <div>
+            <div class="contact-detail-label">Standort</div>
+            <div class="contact-detail-value">Deutschland · Remote weltweit</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form reveal" style="transition-delay:0.2s;">
+        <div class="form-group">
+          <label class="form-label">Dein Name</label>
+          <input type="text" class="form-input" placeholder="Max Mustermann">
+        </div>
+        <div class="form-group">
+          <label class="form-label">E-Mail Adresse</label>
+          <input type="email" class="form-input" placeholder="max@example.com">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Art des Projekts</label>
+          <input type="text" class="form-input" placeholder="z.B. Website, Shop, Branding...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Deine Nachricht</label>
+          <textarea class="form-textarea" placeholder="Erzähl mir von deinem Projekt — je mehr Details, desto besser!"></textarea>
+        </div>
+        <button class="btn-primary" style="width:100%;justify-content:center;padding:1.1rem;" onclick="handleSubmit(this)">
+          Nachricht senden ✦
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Parneet Kaur</div>
+  <div class="footer-copy">© 2025 Parneet Kaur · Webdesign mit ❤</div>
+  <div class="footer-links">
+    <a href="#about">Über mich</a>
+    <a href="#projects">Projekte</a>
+    <a href="#contact">Kontakt</a>
+    <a href="#">Impressum</a>
+  </div>
+</footer>
+
+<script>
+// Custom Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+function animateCursor() {
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+document.querySelectorAll('a, button, .project-card, .service-item').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '20px'; cursor.style.height = '20px';
+    ring.style.width = '60px'; ring.style.height = '60px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px'; cursor.style.height = '12px';
+    ring.style.width = '40px'; ring.style.height = '40px';
+  });
+});
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+reveals.forEach(r => observer.observe(r));
+
+// Skill bars
+const skillObserver = new IntersectionObserver(entries => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.skill-fill').forEach(bar => {
+        const w = bar.getAttribute('data-width');
+        bar.classList.add('animate');
+        bar.style.transform = `translateX(-${100 - w}%)`;
+      });
+    }
+  });
+}, { threshold: 0.3 });
+document.querySelectorAll('.skills-grid').forEach(g => skillObserver.observe(g));
+
+// Nav scroll effect
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('nav');
+  if (window.scrollY > 80) {
+    nav.style.background = 'rgba(10,10,10,0.95)';
+    nav.style.backdropFilter = 'blur(20px)';
+    nav.style.padding = '1.2rem 4rem';
+    nav.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+  } else {
+    nav.style.background = 'linear-gradient(to bottom, rgba(10,10,10,0.9), transparent)';
+    nav.style.backdropFilter = 'none';
+    nav.style.padding = '2rem 4rem';
+    nav.style.borderBottom = 'none';
+  }
+});
+
+// Contact form
+function handleSubmit(btn) {
+  const orig = btn.textContent;
+  btn.textContent = '✓ Nachricht gesendet!';
+  btn.style.background = 'var(--rose)';
+  setTimeout(() => {
+    btn.textContent = orig;
+    btn.style.background = '';
+  }, 3000);
+}
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+  });
+});
+</script>
+</body>
+</html>
